@@ -1,0 +1,17 @@
+# Dependencies & build artifacts
+node_modules/
+.next/
+dist/
+out/
+apps/desktop-agent/web-ui/
+
+# Local data & logs
+.data/
+*.log
+
+# Environment secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+apps/web/.env.local
+apps/api-worker/.env

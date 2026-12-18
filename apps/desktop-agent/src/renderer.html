@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Premiere Studio — Standalone Desktop App</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #0a0f17; color: #e2e8f0; padding: 16px; }
+  .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  h2 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; text-transform: uppercase; }
+  .pill.online { background: rgba(74,222,128,0.18); color: #86efac; border: 1px solid rgba(74,222,128,0.5); }
+  .pill.busy { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.5); }
+  .pill.offline, .pill.connecting { background: rgba(148,163,184,0.18); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.4); }
+  .pill.error, .pill.premiere_not_found { background: rgba(255,72,78,0.18); color: #fca5a5; border: 1px solid rgba(255,72,78,0.5); }
+  input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: #0f172a; color: #fff; margin-bottom: 8px; }
+  button { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; font-weight: 600; font-size: 12.5px; }
+  button.primary { background: linear-gradient(135deg, #0a84ff, #1a9e42); border-color: rgba(130,245,175,0.5); }
+  button.big { width: 100%; padding: 12px; font-size: 14px; margin-bottom: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .meta { font-size: 12px; color: #94a3b8; line-height: 1.55; }
+  .ok-msg { color: #86efac; font-size: 12px; margin-top: 6px; }
+  .err-msg { color: #fca5a5; font-size: 12px; margin-top: 6px; }
+  .logs { max-height: 140px; overflow-y: auto; font-family: Consolas, monospace; font-size: 11px; background: #06090f; padding: 8px; border-radius: 8px; color: #cbd5e1; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>Premiere Studio Desktop <span id="st-pill" class="pill offline">OFFLINE</span></h2>
+    <div id="st-meta" class="meta">Đang khởi động chế độ dùng ngay (không cần đăng nhập)…</div>
+    <div style="margin-top:12px">
+      <button id="btn-open-studio" class="primary big">🚀 Mở Giao diện Premiere Studio</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Kết nối Adobe Premiere Pro <span id="plg-pill" class="pill offline">Chưa cài Plugin</span></h2>
+    <div id="pr-meta" class="meta"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="btn-install-plugin" class="primary">🧩 Cài Plugin vào Premiere (1 click)</button>
+      <button id="btn-refresh">Quét lại Premiere</button>
+      <button id="btn-folder">+ Cấp quyền thư mục Footage</button>
+      <button id="btn-logs">Mở Log</button>
+    </div>
+    <div id="plugin-msg" class="ok-msg"></div>
+    <div id="dirs-meta" class="meta" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cài đặt máy &amp; Server URL (Tuỳ chọn)</h2>
+    <input id="dev-name" placeholder="Tên máy tính này (vd: PC Edit Chính)" />
+    <input id="api-url" placeholder="Mặc định: http://127.0.0.1:8787 (chạy cục bộ không cần server ngoài)" />
+    <div class="row">
+      <button id="btn-connect">🔄 Kết nối / Áp dụng</button>
+    </div>
+    <div id="conn-err" class="err-msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Nhật ký hoạt động gần nhất</h2>
+    <div id="logs" class="logs"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function render(s) {
+      if (!s) return;
+      $("st-pill").className = "pill " + (s.status || "offline");
+      $("st-pill").textContent = (s.status || "offline").replace(/_/g, " ");
+      $("st-meta").innerHTML =
+        "<b>Máy:</b> " + s.deviceName + " · App v" + s.agentVersion + " · <b>Chế độ:</b> Không cần đăng nhập<br>" +
+        "<b>Địa chỉ Studio:</b> <code>" + s.apiUrl + "</code>";
+      if (!$("api-url").value) $("api-url").value = s.apiUrl;
+      if (!$("dev-name").value) $("dev-name").value = s.deviceName;
+
+      $("plg-pill").className = "pill " + (s.pluginInstalled ? "online" : "premiere_not_found");
+      $("plg-pill").textContent = s.pluginInstalled ? "✓ Đã cài Plugin" : "Chưa cài Plugin";
+
+      const ps = s.premiereStatus || {};
+      $("pr-meta").innerHTML =
+        "<b>Phiên bản Premiere:</b> " + ((ps.installedVersions || []).join(", ") || "Không tìm thấy") + "<br>" +
+        "<b>Trạng thái cầu nối:</b> " + (ps.connected ? ("✓ Đã nối (" + ps.adapter.toUpperCase() + ") · Project: " + (ps.activeProject || "—") + " · Sequence: " + (ps.activeSequence || "—")) : (ps.error || "Mở Premiere Pro → Window → Extensions → Premiere Studio Hybrid Connector"));
+      $("dirs-meta").textContent = s.allowedDirectories.length ? ("Thư mục được cấp quyền: " + s.allowedDirectories.join(" | ")) : "Mặc định truy cập thư mục theo Project Premiere đang mở.";
+      $("logs").innerHTML = (s.recentLogs || []).map((l) => "<div>[" + l.level + "] " + l.msg + "</div>").join("");
+    }
+    $("btn-open-studio").onclick = () => window.pshAgent.openStudio();
+    $("btn-install-plugin").onclick = async () => {
+      $("plugin-msg").textContent = "Đang cài đặt Plugin CEP vào Adobe Premiere Pro…";
+      try {
+        const res = await window.pshAgent.installPlugin();
+        $("plugin-msg").textContent = "✓ Đã cài xong! " + res.nextStep;
+        if (res.state) render(res.state);
+      } catch (e) {
+        $("plugin-msg").textContent = "Lỗi cài plugin: " + e.message;
+      }
+    };
+    $("btn-connect").onclick = async () => {
+      $("conn-err").textContent = "";
+      try {
+        const s = await window.pshAgent.autoPair({ apiUrl: $("api-url").value, deviceName: $("dev-name").value });
+        render(s);
+      } catch (e) { $("conn-err").textContent = e.message; }
+    };
+    $("btn-refresh").onclick = async () => render(await window.pshAgent.refresh());
+    $("btn-folder").onclick = async () => render(await window.pshAgent.addFolder());
+    $("btn-logs").onclick = () => window.pshAgent.openLogs();
+    window.pshAgent.onState(render);
+    window.pshAgent.getState().then(render);
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Premiere Studio Hybrid Connector (UXP)</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #14181f;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+    }
+    .card {
+      background: #1c222d;
+      border: 1px solid #2e3748;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #4ade80;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+      color: #cbd5e1;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .badge.ok { background: #14532d; color: #86efac; }
+    .badge.err { background: #7f1d1d; color: #fca5a5; }
+    button {
+      margin-top: 8px;
+      width: 100%;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    pre {
+      margin: 8px 0 0;
+      padding: 6px;
+      background: #0f131a;
+      border-radius: 6px;
+      max-height: 76px;
+      overflow-y: auto;
+      font-size: 10px;
+      color: #94a3b8;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Premiere Studio Hybrid (UXP)</div>
+    <div class="row"><span>Premiere API:</span><span id="ppro-state" class="badge">Checking…</span></div>
+    <div class="row"><span>Desktop Agent:</span><span id="agent-state" class="badge">Offline</span></div>
+    <div class="row"><span>Active Project:</span><span id="proj-name">—</span></div>
+    <button id="btn-sync">Kiểm tra & Kết nối lại</button>
+    <pre id="log-box">Khởi tạo UXP Connector…</pre>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>

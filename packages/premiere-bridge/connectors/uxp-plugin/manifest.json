@@ -1,0 +1,32 @@
+{
+  "id": "com.premierestudiohybrid.uxp",
+  "name": "Premiere Studio Hybrid Connector (UXP)",
+  "version": "1.0.0",
+  "main": "index.html",
+  "manifestVersion": 5,
+  "host": [
+    {
+      "app": "premierepro",
+      "minVersion": "25.6.0"
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "psh.uxp.connector",
+      "label": {
+        "default": "Premiere Studio Hybrid Connector"
+      },
+      "minimumSize": { "width": 220, "height": 140 },
+      "maximumSize": { "width": 420, "height": 320 },
+      "preferredDockedSize": { "width": 260, "height": 180 },
+      "preferredFloatingSize": { "width": 260, "height": 180 }
+    }
+  ],
+  "requiredPermissions": {
+    "network": {
+      "domains": ["http://127.0.0.1", "ws://127.0.0.1"]
+    },
+    "localFileSystem": "plugin"
+  }
+}

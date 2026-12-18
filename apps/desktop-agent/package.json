@@ -1,0 +1,64 @@
+{
+  "name": "@psh/desktop-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Premiere Studio Hybrid — Windows Desktop Agent (System Tray + Adobe Premiere Pro Bridge)",
+  "author": "Premiere Studio Hybrid",
+  "type": "module",
+  "main": "./src/main.js",
+  "scripts": {
+    "dev": "electron .",
+    "worker": "node src/cli-worker.js",
+    "stage:deps": "node scripts/stage-deps.mjs",
+    "dist:win": "node scripts/stage-deps.mjs && electron-builder --win nsis msi"
+  },
+  "dependencies": {
+    "@psh/api-worker": "*",
+    "@psh/premiere-bridge": "*",
+    "@psh/shared-types": "*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.premierestudiohybrid.agent",
+    "productName": "Premiere Studio Desktop Agent",
+    "electronVersion": "35.7.5",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "web-ui/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "web-ui/**/*",
+      "node_modules/@psh/premiere-bridge/connectors/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "msi", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://releases.premiere-studio-hybrid.example.com/win"
+      }
+    ]
+  }
+}

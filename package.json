@@ -1,0 +1,21 @@
+{
+  "name": "premiere-studio-hybrid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hybrid Web + Cloud Backend + Windows Desktop Agent + Adobe Premiere Pro Bridge platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@psh/api-worker run dev",
+    "dev:web": "npm --workspace=@psh/web run dev",
+    "dev:agent": "npm --workspace=@psh/desktop-agent run dev",
+    "build:web": "npm --workspace=@psh/web run build",
+    "build:agent:win": "npm --workspace=@psh/desktop-agent run dist:win",
+    "test:e2e": "node scripts/e2e-hybrid-test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
